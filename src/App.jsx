@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 
-const STORAGE_KEY = "gymlog_workouts_v1";
+const STORAGE_KEY = "gymlog_classic_v1";
 
 const MONTHS_PL = [
   "Styczeń",
@@ -48,17 +48,15 @@ function formatDateKey(date) {
 function formatDateLabelPL(dateKey) {
   const [y, m, d] = dateKey.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
-  const weekdayNames = [
-    "niedziela",
-    "poniedziałek",
-    "wtorek",
-    "środa",
-    "czwartek",
-    "piątek",
-    "sobota",
+  const weekdays = [
+    "Niedziela",
+    "Poniedziałek",
+    "Wtorek",
+    "Środa",
+    "Czwartek",
+    "Piątek",
+    "Sobota",
   ];
-  const dayName = weekdayNames[dt.getDay()];
-  const capitalized = dayName.charAt(0).toUpperCase() + dayName.slice(1);
   const monthsGen = [
     "stycznia",
     "lutego",
@@ -73,7 +71,10 @@ function formatDateLabelPL(dateKey) {
     "listopada",
     "grudnia",
   ];
-  return `${d} ${monthsGen[m - 1]} ${y} • ${capitalized}`;
+  return {
+    dateText: `${d} ${monthsGen[m - 1]} ${y}`,
+    weekdayText: weekdays[dt.getDay()],
+  };
 }
 
 function calcVolume(exercises = []) {
@@ -269,7 +270,10 @@ export default function App() {
       (w.exercises || []).forEach((ex) => {
         const key = (ex.name || "").trim();
         if (!key) return;
-        const top = Math.max(0, ...(ex.sets || []).map((s) => Number(s.weight) || 0));
+        const top = Math.max(
+          0,
+          ...(ex.sets || []).map((s) => Number(s.weight) || 0)
+        );
         if (!maxWeights[key] || top > maxWeights[key]) {
           maxWeights[key] = top;
         }
@@ -304,33 +308,38 @@ export default function App() {
   };
 
   const previewWorkout = selectedWorkout || latestWorkout;
+  const previewLabel = formatDateLabelPL(
+    selectedWorkout ? selectedDate : previewWorkout?.date || selectedDate
+  );
 
   return (
-    <div className="min-h-screen bg-[#040b18] text-slate-100 flex justify-center">
-      <div className="w-full max-w-md min-h-screen bg-[#061124] flex flex-col relative pb-24 shadow-2xl">
+    <div className="min-h-screen bg-[#050e1f] text-slate-100 flex justify-center selection:bg-blue-500/30">
+      <div className="w-full max-w-[430px] min-h-screen bg-gradient-to-b from-[#071836] via-[#06132b] to-[#040c1c] flex flex-col relative pb-24">
+        {/* Górny pasek jak na pierwszym mocku */}
         <header className="px-5 pt-5 pb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Dumbbell className="w-7 h-7 text-[#3b82f6]" />
-            <span className="text-2xl font-bold tracking-tight text-white">
+            <Dumbbell className="w-8 h-8 text-[#38bdf8] stroke-[2.5]" />
+            <span className="text-[28px] font-extrabold tracking-tight text-white leading-none">
               GymLog
             </span>
           </div>
           <button
             onClick={() => setActiveTab("profile")}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#0d2142]"
+            className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-[#122c57]/70 transition"
             aria-label="Ustawienia"
           >
-            <Settings className="w-5 h-5" />
+            <Settings className="w-6 h-6" />
           </button>
         </header>
 
         {activeTab === "calendar" && (
-          <main className="px-4 pt-2 space-y-3.5 flex-1">
-            <div className="bg-[#0b1d3a] border border-[#173566] rounded-3xl p-4">
+          <main className="px-4 pt-1 space-y-3.5 flex-1">
+            {/* Kalendarz bez dodatkowych napisów w środku */}
+            <section className="px-1 pt-1 pb-2">
               <div className="flex items-center justify-between mb-4 px-1">
                 <button
                   onClick={prevMonth}
-                  className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#132f5c]"
+                  className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-[#122c57]/60"
                   aria-label="Poprzedni miesiąc"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -342,46 +351,43 @@ export default function App() {
                     setSelectedDate(todayKey);
                   }}
                   title="Kliknij, aby wrócić do dzisiaj"
-                  className="font-semibold text-[17px] text-white hover:text-[#60a5fa] transition"
+                  className="text-[19px] font-semibold text-white tracking-tight"
                 >
                   {MONTHS_PL[viewMonth]} {viewYear}
                 </button>
                 <button
                   onClick={nextMonth}
-                  className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#132f5c]"
+                  className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-[#122c57]/60"
                   aria-label="Następny miesiąc"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-7 gap-1.5 text-center text-xs text-slate-400 mb-2">
+              <div className="grid grid-cols-7 gap-y-2 text-center text-[13px] text-slate-400 mb-2">
                 {DAYS_PL.map((d) => (
-                  <div key={d} className="py-1 font-medium">
+                  <div key={d} className="font-medium">
                     {d}
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1.5 text-center text-sm">
+              <div className="grid grid-cols-7 gap-y-2 text-center text-[16px]">
                 {calendarCells.map((cell) => {
                   const hasWorkout = workoutDatesSet.has(cell.dateKey);
                   const isSelected = cell.dateKey === selectedDate;
-                  const isToday = cell.dateKey === todayKey;
                   return (
                     <button
                       key={cell.dateKey}
                       onClick={() => setSelectedDate(cell.dateKey)}
-                      className={`h-9 w-9 mx-auto rounded-full flex items-center justify-center transition ${
+                      className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center transition ${
                         isSelected
-                          ? "bg-[#2f7cf6] text-white font-bold shadow-[0_0_0_2px_rgba(96,165,250,0.45)]"
+                          ? "bg-[#2575fc] text-white font-bold shadow-[0_0_16px_rgba(37,117,252,0.55)]"
                           : hasWorkout
-                          ? "bg-[#132f5c] border-2 border-[#3b82f6] text-white font-semibold"
-                          : isToday
-                          ? "border border-[#3b82f6]/80 text-[#93c5fd] font-semibold"
+                          ? "border-[2.5px] border-[#3b82f6] bg-[#0b234d]/70 text-white font-semibold"
                           : cell.inMonth
-                          ? "text-slate-200 hover:bg-[#122b52]"
-                          : "text-slate-600"
+                          ? "text-slate-100 hover:bg-[#132f5e]/60"
+                          : "text-slate-500/60"
                       }`}
                     >
                       {cell.day}
@@ -389,81 +395,82 @@ export default function App() {
                   );
                 })}
               </div>
-            </div>
+            </section>
 
-            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl px-4 py-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Dumbbell className="w-6 h-6 text-[#3b82f6]" />
-                <span className="text-sm font-medium text-slate-200">
+            {/* Belka liczby treningów w miesiącu */}
+            <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl px-4 py-3.5 flex items-center justify-between shadow-inner">
+              <div className="flex items-center gap-3.5">
+                <Dumbbell className="w-7 h-7 text-[#3b82f6]" />
+                <span className="text-[15px] font-medium text-slate-100">
                   Liczba treningów w tym miesiącu
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-2xl font-bold text-[#60a5fa]">
+              <div className="flex items-center gap-1.5 text-[28px] font-bold text-[#60a5fa] leading-none">
                 <TrendingUp className="w-5 h-5" />
                 {monthWorkouts.length}
               </div>
             </div>
 
-            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm text-white">
-                  {selectedWorkout
-                    ? "Wybrany trening"
-                    : previewWorkout
-                    ? "Ostatni trening"
-                    : "Ostatni trening"}
+            {/* Karta Ostatni trening / Wybrany dzień */}
+            <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl p-4 space-y-3">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[16px] font-semibold text-white">
+                  {selectedWorkout ? "Wybrany trening" : "Ostatni trening"}
                 </span>
                 <span className="text-xs text-slate-400">
-                  {formatDateLabelPL(
-                    selectedWorkout ? selectedDate : previewWorkout?.date || selectedDate
-                  )}
+                  {previewLabel.dateText}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-[#07142b] border border-[#15315d] rounded-xl py-2.5 px-2">
-                  <Dumbbell className="w-4 h-4 mx-auto text-[#3b82f6] mb-1" />
+              <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="bg-[#071733] border border-[#163463] rounded-xl py-3 px-2">
+                  <Dumbbell className="w-5 h-5 mx-auto text-[#3b82f6] mb-1" />
                   <div className="text-xs font-semibold text-slate-200">
-                    {previewWorkout ? `${previewWorkout.exercises.length} ćwiczeń` : "0 ćwiczeń"}
+                    {previewWorkout
+                      ? `${previewWorkout.exercises.length} ćwiczeń`
+                      : "0 ćwiczeń"}
                   </div>
                 </div>
-                <div className="bg-[#07142b] border border-[#15315d] rounded-xl py-2.5 px-2">
-                  <Clock className="w-4 h-4 mx-auto text-[#3b82f6] mb-1" />
+                <div className="bg-[#071733] border border-[#163463] rounded-xl py-3 px-2">
+                  <Clock className="w-5 h-5 mx-auto text-[#3b82f6] mb-1" />
                   <div className="text-xs font-semibold text-slate-200">
                     {previewWorkout ? `${previewWorkout.duration} min` : "0 min"}
                   </div>
                 </div>
-                <div className="bg-[#07142b] border border-[#15315d] rounded-xl py-2.5 px-2">
-                  <Weight className="w-4 h-4 mx-auto text-[#3b82f6] mb-1" />
+                <div className="bg-[#071733] border border-[#163463] rounded-xl py-3 px-2">
+                  <Weight className="w-5 h-5 mx-auto text-[#3b82f6] mb-1" />
                   <div className="text-xs font-semibold text-slate-200">
                     {previewWorkout
-                      ? `${calcVolume(previewWorkout.exercises).toLocaleString("pl-PL")} kg`
+                      ? `${calcVolume(previewWorkout.exercises).toLocaleString(
+                          "pl-PL"
+                        )} kg`
                       : "0 kg"}
                   </div>
                 </div>
               </div>
             </div>
 
+            {/* Główny przycisk Dodaj / Edytuj trening */}
             <button
               onClick={() => openEditorForDate(selectedDate)}
-              className="w-full py-3.5 rounded-2xl bg-[#2f7cf6] hover:bg-[#256be0] text-white font-semibold flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#2575fc] to-[#388bff] hover:from-[#1f66e0] hover:to-[#2d7cf0] text-white text-[17px] font-semibold flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(37,117,252,0.35)] transition"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-5 h-5 stroke-[2.5]" />
               {selectedWorkout ? "Edytuj trening" : "Dodaj trening"}
             </button>
           </main>
         )}
 
         {activeTab === "stats" && (
-          <main className="px-4 pt-3 space-y-4 flex-1">
+          <main className="px-4 pt-2 space-y-3.5 flex-1">
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4">
+              <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl p-4">
                 <div className="text-xs text-slate-400">Łącznie treningów</div>
                 <div className="text-2xl font-bold text-[#60a5fa] mt-1">
                   {stats.totalWorkouts}
                 </div>
               </div>
-              <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4">
+              <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl p-4">
                 <div className="text-xs text-slate-400">Łączny tonaż</div>
                 <div className="text-2xl font-bold text-[#60a5fa] mt-1">
                   {stats.totalVolume.toLocaleString("pl-PL")} kg
@@ -471,7 +478,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl p-4 space-y-2.5">
               <div className="flex items-center gap-2 font-semibold text-sm">
                 <Award className="w-4 h-4 text-[#3b82f6]" />
                 Rekordy osobiste (max ciężar)
@@ -482,7 +489,7 @@ export default function App() {
                 stats.records.map(([name, kg]) => (
                   <div
                     key={name}
-                    className="flex justify-between text-sm bg-[#07142b] px-3 py-2 rounded-xl"
+                    className="flex justify-between text-sm bg-[#071733] px-3 py-2 rounded-xl"
                   >
                     <span>{name}</span>
                     <span className="font-semibold text-[#60a5fa]">{kg} kg</span>
@@ -491,7 +498,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl p-4 space-y-2.5">
               <div className="font-semibold text-sm">Historia treningów</div>
               {workouts.length === 0 ? (
                 <p className="text-xs text-slate-400">
@@ -507,7 +514,7 @@ export default function App() {
                         setSelectedDate(w.date);
                         openEditorForDate(w.date);
                       }}
-                      className="w-full text-left bg-[#07142b] hover:bg-[#11284e] px-3 py-2.5 rounded-xl flex items-center justify-between"
+                      className="w-full text-left bg-[#071733] hover:bg-[#122e5e] px-3 py-2.5 rounded-xl flex items-center justify-between"
                     >
                       <div>
                         <div className="text-sm font-medium">{w.date}</div>
@@ -526,246 +533,5 @@ export default function App() {
         )}
 
         {activeTab === "profile" && (
-          <main className="px-4 pt-3 space-y-3 flex-1">
-            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-2">
-              <div className="font-semibold">Lokalne dane na telefonie</div>
-              <p className="text-xs text-slate-400">
-                Treningi są zapisywane wyłącznie w pamięci przeglądarki na tym
-                urządzeniu.
-              </p>
-              <button
-                onClick={exportJson}
-                className="w-full mt-2 py-2.5 rounded-xl bg-[#132f5c] hover:bg-[#1a3e78] text-sm flex items-center justify-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Eksportuj kopię JSON
-              </button>
-              <button
-                onClick={resetAllData}
-                className="w-full py-2.5 rounded-xl bg-red-950/70 border border-red-800/60 hover:bg-red-900/60 text-red-200 text-sm flex items-center justify-center gap-2"
-              >
-                <RefreshCw className="w-4 h-4" />
-                Wyczyść wszystkie dane (od zera)
-              </button>
-            </div>
-          </main>
-        )}
-
-        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#040c1a]/95 backdrop-blur border-t border-[#142c52] grid grid-cols-3 py-2 text-xs">
-          <button
-            onClick={() => setActiveTab("calendar")}
-            className={`flex flex-col items-center gap-1 py-1 ${
-              activeTab === "calendar"
-                ? "text-[#60a5fa] font-semibold"
-                : "text-slate-400"
-            }`}
-          >
-            <CalendarIcon className="w-5 h-5" />
-            Kalendarz
-          </button>
-          <button
-            onClick={() => setActiveTab("stats")}
-            className={`flex flex-col items-center gap-1 py-1 ${
-              activeTab === "stats" ? "text-[#60a5fa] font-semibold" : "text-slate-400"
-            }`}
-          >
-            <BarChart3 className="w-5 h-5" />
-            Statystyki
-          </button>
-          <button
-            onClick={() => setActiveTab("profile")}
-            className={`flex flex-col items-center gap-1 py-1 ${
-              activeTab === "profile"
-                ? "text-[#60a5fa] font-semibold"
-                : "text-slate-400"
-            }`}
-          >
-            <User className="w-5 h-5" />
-            Profil
-          </button>
-        </nav>
-
-        {editingWorkout && (
-          <div className="fixed inset-0 z-50 bg-[#040b18] flex justify-center overflow-y-auto">
-            <div className="w-full max-w-md min-h-screen bg-[#061124] p-4 space-y-4 pb-24">
-              <div className="flex items-center justify-between border-b border-[#142c52] pb-3">
-                <button
-                  onClick={() => setEditingWorkout(null)}
-                  className="flex items-center gap-1 text-[#60a5fa] text-sm font-medium"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Kalendarz
-                </button>
-                <span className="font-semibold">Trening</span>
-                <button
-                  onClick={() => deleteWorkoutByDate(editingWorkout.date)}
-                  className="p-2 text-slate-400 hover:text-red-400"
-                  aria-label="Usuń trening"
-                >
-                  <Trash2 className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <CalendarIcon className="w-5 h-5 text-[#3b82f6]" />
-                  <div>
-                    <div className="text-sm font-semibold">
-                      {formatDateLabelPL(editingWorkout.date)}
-                    </div>
-                    <div className="text-xs text-slate-400">Czas trwania (min)</div>
-                  </div>
-                </div>
-                <input
-                  type="number"
-                  min="1"
-                  value={editingWorkout.duration}
-                  onChange={(e) =>
-                    setEditingWorkout((prev) => ({
-                      ...prev,
-                      duration: e.target.value,
-                    }))
-                  }
-                  className="w-20 bg-[#07142b] border border-[#22457a] rounded-lg px-2 py-1 text-right text-sm"
-                />
-              </div>
-
-              {editingWorkout.exercises.map((ex, exIdx) => (
-                <div
-                  key={ex.id}
-                  className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-3.5 space-y-2.5"
-                >
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder="Nazwa ćwiczenia (np. Wyciskanie)"
-                      value={ex.name}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setEditingWorkout((prev) => {
-                          const exercises = [...prev.exercises];
-                          exercises[exIdx] = { ...exercises[exIdx], name: val };
-                          return { ...prev, exercises };
-                        });
-                      }}
-                      className="flex-1 bg-[#07142b] border border-[#22457a] rounded-xl px-3 py-2 text-sm"
-                    />
-                    <button
-                      onClick={() => {
-                        setEditingWorkout((prev) => ({
-                          ...prev,
-                          exercises: prev.exercises.filter((_, i) => i !== exIdx),
-                        }));
-                      }}
-                      className="p-2 text-slate-400 hover:text-red-400"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-3 text-[11px] text-slate-400 text-center">
-                    <span>Seria</span>
-                    <span>Ciężar (kg)</span>
-                    <span>Powtórzenia</span>
-                  </div>
-
-                  {ex.sets.map((set, setIdx) => (
-                    <div key={setIdx} className="grid grid-cols-3 gap-2 items-center">
-                      <div className="text-center text-sm font-medium text-slate-300">
-                        {setIdx + 1}
-                      </div>
-                      <input
-                        type="number"
-                        step="0.5"
-                        placeholder="0"
-                        value={set.weight}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setEditingWorkout((prev) => {
-                            const exercises = [...prev.exercises];
-                            const sets = [...exercises[exIdx].sets];
-                            sets[setIdx] = { ...sets[setIdx], weight: val };
-                            exercises[exIdx] = { ...exercises[exIdx], sets };
-                            return { ...prev, exercises };
-                          });
-                        }}
-                        className="bg-[#07142b] border border-[#22457a] rounded-lg py-1.5 text-center text-sm"
-                      />
-                      <input
-                        type="number"
-                        placeholder="0"
-                        value={set.reps}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setEditingWorkout((prev) => {
-                            const exercises = [...prev.exercises];
-                            const sets = [...exercises[exIdx].sets];
-                            sets[setIdx] = { ...sets[setIdx], reps: val };
-                            exercises[exIdx] = { ...exercises[exIdx], sets };
-                            return { ...prev, exercises };
-                          });
-                        }}
-                        className="bg-[#07142b] border border-[#22457a] rounded-lg py-1.5 text-center text-sm"
-                      />
-                    </div>
-                  ))}
-
-                  <button
-                    onClick={() => {
-                      setEditingWorkout((prev) => {
-                        const exercises = [...prev.exercises];
-                        exercises[exIdx] = {
-                          ...exercises[exIdx],
-                          sets: [...exercises[exIdx].sets, { weight: "", reps: "" }],
-                        };
-                        return { ...prev, exercises };
-                      });
-                    }}
-                    className="w-full py-1.5 rounded-lg border border-[#22457a] text-xs text-[#93c5fd] hover:bg-[#11284e]"
-                  >
-                    + Dodaj serię
-                  </button>
-                </div>
-              ))}
-
-              <button
-                onClick={() =>
-                  setEditingWorkout((prev) => ({
-                    ...prev,
-                    exercises: [
-                      ...prev.exercises,
-                      {
-                        id: `ex-${Date.now()}`,
-                        name: "",
-                        sets: [{ weight: "", reps: "" }],
-                      },
-                    ],
-                  }))
-                }
-                className="w-full py-3 rounded-xl border border-[#3b82f6]/60 text-[#93c5fd] font-medium flex items-center justify-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Dodaj ćwiczenie
-              </button>
-
-              <button
-                onClick={saveEditingWorkout}
-                className="w-full py-3.5 rounded-xl bg-[#2f7cf6] hover:bg-[#256be0] text-white font-semibold flex items-center justify-center gap-2"
-              >
-                <Check className="w-5 h-5" />
-                Zapisz trening
-              </button>
-            </div>
-          </div>
-        )}
-
-        {toast && (
-          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-[#0b1d3a] border border-[#3b82f6]/60 text-slate-100 text-xs px-4 py-2 rounded-full flex items-center gap-2 shadow-xl">
-            <span>{toast}</span>
-            <X className="w-3.5 h-3.5 opacity-60" onClick={() => setToast(null)} />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+          <main className="px-4 pt-2 space-y-3 flex-1">
+            <div className="bg-[#0c2349]/95 border border-[#1d3f75] rounded-2xl p-4 space
