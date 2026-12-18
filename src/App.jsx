@@ -306,18 +306,18 @@ export default function App() {
   const previewWorkout = selectedWorkout || latestWorkout;
 
   return (
-    <div className="min-h-screen bg-[#071124] text-slate-100 flex justify-center">
-      <div className="w-full max-w-md min-h-screen bg-[#09162e] flex flex-col relative pb-20 shadow-2xl">
-        <header className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
-              <Dumbbell className="w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">GymLog</span>
+    <div className="min-h-screen bg-[#040b18] text-slate-100 flex justify-center">
+      <div className="w-full max-w-md min-h-screen bg-[#061124] flex flex-col relative pb-24 shadow-2xl">
+        <header className="px-5 pt-5 pb-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Dumbbell className="w-7 h-7 text-[#3b82f6]" />
+            <span className="text-2xl font-bold tracking-tight text-white">
+              GymLog
+            </span>
           </div>
           <button
             onClick={() => setActiveTab("profile")}
-            className="p-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/70 text-slate-300"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#0d2142]"
             aria-label="Ustawienia"
           >
             <Settings className="w-5 h-5" />
@@ -325,39 +325,37 @@ export default function App() {
         </header>
 
         {activeTab === "calendar" && (
-          <main className="px-4 pt-4 space-y-4 flex-1">
-            <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-3.5">
-              <div className="flex items-center justify-between mb-3">
+          <main className="px-4 pt-2 space-y-3.5 flex-1">
+            <div className="bg-[#0b1d3a] border border-[#173566] rounded-3xl p-4">
+              <div className="flex items-center justify-between mb-4 px-1">
                 <button
                   onClick={prevMonth}
-                  className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700"
+                  className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#132f5c]"
+                  aria-label="Poprzedni miesiąc"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-5 h-5" />
                 </button>
-                <div className="text-center">
-                  <div className="font-semibold text-base">
-                    {MONTHS_PL[viewMonth]} {viewYear}
-                  </div>
-                  <button
-                    onClick={() => {
-                      setViewYear(today.getFullYear());
-                      setViewMonth(today.getMonth());
-                      setSelectedDate(todayKey);
-                    }}
-                    className="text-[11px] text-blue-400 hover:underline"
-                  >
-                    Wróć do dzisiaj
-                  </button>
-                </div>
+                <button
+                  onClick={() => {
+                    setViewYear(today.getFullYear());
+                    setViewMonth(today.getMonth());
+                    setSelectedDate(todayKey);
+                  }}
+                  title="Kliknij, aby wrócić do dzisiaj"
+                  className="font-semibold text-[17px] text-white hover:text-[#60a5fa] transition"
+                >
+                  {MONTHS_PL[viewMonth]} {viewYear}
+                </button>
                 <button
                   onClick={nextMonth}
-                  className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700"
+                  className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#132f5c]"
+                  aria-label="Następny miesiąc"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-xs text-slate-400 mb-1.5">
+              <div className="grid grid-cols-7 gap-1.5 text-center text-xs text-slate-400 mb-2">
                 {DAYS_PL.map((d) => (
                   <div key={d} className="py-1 font-medium">
                     {d}
@@ -365,7 +363,7 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-sm">
+              <div className="grid grid-cols-7 gap-1.5 text-center text-sm">
                 {calendarCells.map((cell) => {
                   const hasWorkout = workoutDatesSet.has(cell.dateKey);
                   const isSelected = cell.dateKey === selectedDate;
@@ -374,15 +372,15 @@ export default function App() {
                     <button
                       key={cell.dateKey}
                       onClick={() => setSelectedDate(cell.dateKey)}
-                      className={`h-9 rounded-full flex items-center justify-center relative transition ${
+                      className={`h-9 w-9 mx-auto rounded-full flex items-center justify-center transition ${
                         isSelected
-                          ? "bg-blue-500 text-white font-semibold"
+                          ? "bg-[#2f7cf6] text-white font-bold shadow-[0_0_0_2px_rgba(96,165,250,0.45)]"
                           : hasWorkout
-                          ? "bg-blue-600/30 border border-blue-400/70 text-blue-200 font-semibold"
+                          ? "bg-[#132f5c] border-2 border-[#3b82f6] text-white font-semibold"
                           : isToday
-                          ? "border border-blue-400/50 text-blue-300"
+                          ? "border border-[#3b82f6]/80 text-[#93c5fd] font-semibold"
                           : cell.inMonth
-                          ? "text-slate-200 hover:bg-slate-800/70"
+                          ? "text-slate-200 hover:bg-[#122b52]"
                           : "text-slate-600"
                       }`}
                     >
@@ -393,69 +391,62 @@ export default function App() {
               </div>
             </div>
 
-            <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl px-4 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Dumbbell className="w-5 h-5 text-blue-400" />
-                <span className="text-sm text-slate-300">
+                <Dumbbell className="w-6 h-6 text-[#3b82f6]" />
+                <span className="text-sm font-medium text-slate-200">
                   Liczba treningów w tym miesiącu
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-xl font-bold text-blue-400">
+              <div className="flex items-center gap-1.5 text-2xl font-bold text-[#60a5fa]">
                 <TrendingUp className="w-5 h-5" />
                 {monthWorkouts.length}
               </div>
             </div>
 
-            <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm">
-                  {selectedWorkout ? "Trening w wybranym dniu" : "Brak treningu"}
+                <span className="font-semibold text-sm text-white">
+                  {selectedWorkout
+                    ? "Wybrany trening"
+                    : previewWorkout
+                    ? "Ostatni trening"
+                    : "Ostatni trening"}
                 </span>
                 <span className="text-xs text-slate-400">
-                  {formatDateLabelPL(selectedDate)}
+                  {formatDateLabelPL(
+                    selectedWorkout ? selectedDate : previewWorkout?.date || selectedDate
+                  )}
                 </span>
               </div>
 
-              {previewWorkout && selectedWorkout ? (
-                <>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="bg-[#09162e] rounded-xl p-2.5">
-                      <Dumbbell className="w-4 h-4 mx-auto text-blue-400 mb-1" />
-                      <div className="text-xs font-semibold">
-                        {selectedWorkout.exercises.length} ćwiczeń
-                      </div>
-                    </div>
-                    <div className="bg-[#09162e] rounded-xl p-2.5">
-                      <Clock className="w-4 h-4 mx-auto text-blue-400 mb-1" />
-                      <div className="text-xs font-semibold">
-                        {selectedWorkout.duration} min
-                      </div>
-                    </div>
-                    <div className="bg-[#09162e] rounded-xl p-2.5">
-                      <Weight className="w-4 h-4 mx-auto text-blue-400 mb-1" />
-                      <div className="text-xs font-semibold">
-                        {calcVolume(selectedWorkout.exercises).toLocaleString("pl-PL")} kg
-                      </div>
-                    </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="bg-[#07142b] border border-[#15315d] rounded-xl py-2.5 px-2">
+                  <Dumbbell className="w-4 h-4 mx-auto text-[#3b82f6] mb-1" />
+                  <div className="text-xs font-semibold text-slate-200">
+                    {previewWorkout ? `${previewWorkout.exercises.length} ćwiczeń` : "0 ćwiczeń"}
                   </div>
-                  <button
-                    onClick={() => openEditorForDate(selectedDate)}
-                    className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium"
-                  >
-                    Edytuj trening
-                  </button>
-                </>
-              ) : (
-                <p className="text-xs text-slate-400">
-                  Nie masz jeszcze zapisanego treningu na ten dzień. Kliknij
-                  poniżej, aby dodać pierwszy wpis.
-                </p>
-              )}
+                </div>
+                <div className="bg-[#07142b] border border-[#15315d] rounded-xl py-2.5 px-2">
+                  <Clock className="w-4 h-4 mx-auto text-[#3b82f6] mb-1" />
+                  <div className="text-xs font-semibold text-slate-200">
+                    {previewWorkout ? `${previewWorkout.duration} min` : "0 min"}
+                  </div>
+                </div>
+                <div className="bg-[#07142b] border border-[#15315d] rounded-xl py-2.5 px-2">
+                  <Weight className="w-4 h-4 mx-auto text-[#3b82f6] mb-1" />
+                  <div className="text-xs font-semibold text-slate-200">
+                    {previewWorkout
+                      ? `${calcVolume(previewWorkout.exercises).toLocaleString("pl-PL")} kg`
+                      : "0 kg"}
+                  </div>
+                </div>
+              </div>
             </div>
 
             <button
               onClick={() => openEditorForDate(selectedDate)}
-              className="w-full py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-600 text-white font-semibold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20"
+              className="w-full py-3.5 rounded-2xl bg-[#2f7cf6] hover:bg-[#256be0] text-white font-semibold flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40"
             >
               <Plus className="w-5 h-5" />
               {selectedWorkout ? "Edytuj trening" : "Dodaj trening"}
@@ -464,25 +455,25 @@ export default function App() {
         )}
 
         {activeTab === "stats" && (
-          <main className="px-4 pt-4 space-y-4 flex-1">
+          <main className="px-4 pt-3 space-y-4 flex-1">
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4">
                 <div className="text-xs text-slate-400">Łącznie treningów</div>
-                <div className="text-2xl font-bold text-blue-400 mt-1">
+                <div className="text-2xl font-bold text-[#60a5fa] mt-1">
                   {stats.totalWorkouts}
                 </div>
               </div>
-              <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4">
                 <div className="text-xs text-slate-400">Łączny tonaż</div>
-                <div className="text-2xl font-bold text-blue-400 mt-1">
+                <div className="text-2xl font-bold text-[#60a5fa] mt-1">
                   {stats.totalVolume.toLocaleString("pl-PL")} kg
                 </div>
               </div>
             </div>
 
-            <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-2.5">
               <div className="flex items-center gap-2 font-semibold text-sm">
-                <Award className="w-4 h-4 text-blue-400" />
+                <Award className="w-4 h-4 text-[#3b82f6]" />
                 Rekordy osobiste (max ciężar)
               </div>
               {stats.records.length === 0 ? (
@@ -491,16 +482,16 @@ export default function App() {
                 stats.records.map(([name, kg]) => (
                   <div
                     key={name}
-                    className="flex justify-between text-sm bg-[#09162e] px-3 py-2 rounded-xl"
+                    className="flex justify-between text-sm bg-[#07142b] px-3 py-2 rounded-xl"
                   >
                     <span>{name}</span>
-                    <span className="font-semibold text-blue-400">{kg} kg</span>
+                    <span className="font-semibold text-[#60a5fa]">{kg} kg</span>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-2.5">
               <div className="font-semibold text-sm">Historia treningów</div>
               {workouts.length === 0 ? (
                 <p className="text-xs text-slate-400">
@@ -516,7 +507,7 @@ export default function App() {
                         setSelectedDate(w.date);
                         openEditorForDate(w.date);
                       }}
-                      className="w-full text-left bg-[#09162e] hover:bg-slate-800/80 px-3 py-2.5 rounded-xl flex items-center justify-between"
+                      className="w-full text-left bg-[#07142b] hover:bg-[#11284e] px-3 py-2.5 rounded-xl flex items-center justify-between"
                     >
                       <div>
                         <div className="text-sm font-medium">{w.date}</div>
@@ -524,7 +515,7 @@ export default function App() {
                           {w.exercises.length} ćwiczeń • {w.duration} min
                         </div>
                       </div>
-                      <div className="text-xs font-semibold text-blue-400">
+                      <div className="text-xs font-semibold text-[#60a5fa]">
                         {calcVolume(w.exercises).toLocaleString("pl-PL")} kg
                       </div>
                     </button>
@@ -535,8 +526,8 @@ export default function App() {
         )}
 
         {activeTab === "profile" && (
-          <main className="px-4 pt-4 space-y-3 flex-1">
-            <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-4 space-y-2">
+          <main className="px-4 pt-3 space-y-3 flex-1">
+            <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-4 space-y-2">
               <div className="font-semibold">Lokalne dane na telefonie</div>
               <p className="text-xs text-slate-400">
                 Treningi są zapisywane wyłącznie w pamięci przeglądarki na tym
@@ -544,7 +535,7 @@ export default function App() {
               </p>
               <button
                 onClick={exportJson}
-                className="w-full mt-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm flex items-center justify-center gap-2"
+                className="w-full mt-2 py-2.5 rounded-xl bg-[#132f5c] hover:bg-[#1a3e78] text-sm flex items-center justify-center gap-2"
               >
                 <Download className="w-4 h-4" />
                 Eksportuj kopię JSON
@@ -560,11 +551,13 @@ export default function App() {
           </main>
         )}
 
-        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#071124]/95 backdrop-blur border-t border-slate-800 grid grid-cols-3 py-2 text-xs">
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#040c1a]/95 backdrop-blur border-t border-[#142c52] grid grid-cols-3 py-2 text-xs">
           <button
             onClick={() => setActiveTab("calendar")}
             className={`flex flex-col items-center gap-1 py-1 ${
-              activeTab === "calendar" ? "text-blue-400 font-semibold" : "text-slate-400"
+              activeTab === "calendar"
+                ? "text-[#60a5fa] font-semibold"
+                : "text-slate-400"
             }`}
           >
             <CalendarIcon className="w-5 h-5" />
@@ -573,7 +566,7 @@ export default function App() {
           <button
             onClick={() => setActiveTab("stats")}
             className={`flex flex-col items-center gap-1 py-1 ${
-              activeTab === "stats" ? "text-blue-400 font-semibold" : "text-slate-400"
+              activeTab === "stats" ? "text-[#60a5fa] font-semibold" : "text-slate-400"
             }`}
           >
             <BarChart3 className="w-5 h-5" />
@@ -582,7 +575,9 @@ export default function App() {
           <button
             onClick={() => setActiveTab("profile")}
             className={`flex flex-col items-center gap-1 py-1 ${
-              activeTab === "profile" ? "text-blue-400 font-semibold" : "text-slate-400"
+              activeTab === "profile"
+                ? "text-[#60a5fa] font-semibold"
+                : "text-slate-400"
             }`}
           >
             <User className="w-5 h-5" />
@@ -591,12 +586,12 @@ export default function App() {
         </nav>
 
         {editingWorkout && (
-          <div className="fixed inset-0 z-50 bg-[#071124] flex justify-center overflow-y-auto">
-            <div className="w-full max-w-md min-h-screen bg-[#09162e] p-4 space-y-4 pb-24">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="fixed inset-0 z-50 bg-[#040b18] flex justify-center overflow-y-auto">
+            <div className="w-full max-w-md min-h-screen bg-[#061124] p-4 space-y-4 pb-24">
+              <div className="flex items-center justify-between border-b border-[#142c52] pb-3">
                 <button
                   onClick={() => setEditingWorkout(null)}
-                  className="flex items-center gap-1 text-blue-400 text-sm font-medium"
+                  className="flex items-center gap-1 text-[#60a5fa] text-sm font-medium"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   Kalendarz
@@ -611,9 +606,9 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="bg-[#0f2244] border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+              <div className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <CalendarIcon className="w-5 h-5 text-blue-400" />
+                  <CalendarIcon className="w-5 h-5 text-[#3b82f6]" />
                   <div>
                     <div className="text-sm font-semibold">
                       {formatDateLabelPL(editingWorkout.date)}
@@ -631,14 +626,14 @@ export default function App() {
                       duration: e.target.value,
                     }))
                   }
-                  className="w-20 bg-[#09162e] border border-slate-700 rounded-lg px-2 py-1 text-right text-sm"
+                  className="w-20 bg-[#07142b] border border-[#22457a] rounded-lg px-2 py-1 text-right text-sm"
                 />
               </div>
 
               {editingWorkout.exercises.map((ex, exIdx) => (
                 <div
                   key={ex.id}
-                  className="bg-[#0f2244] border border-slate-800 rounded-2xl p-3.5 space-y-2.5"
+                  className="bg-[#0b1d3a] border border-[#173566] rounded-2xl p-3.5 space-y-2.5"
                 >
                   <div className="flex items-center gap-2">
                     <input
@@ -653,7 +648,7 @@ export default function App() {
                           return { ...prev, exercises };
                         });
                       }}
-                      className="flex-1 bg-[#09162e] border border-slate-700 rounded-xl px-3 py-2 text-sm"
+                      className="flex-1 bg-[#07142b] border border-[#22457a] rounded-xl px-3 py-2 text-sm"
                     />
                     <button
                       onClick={() => {
@@ -694,7 +689,7 @@ export default function App() {
                             return { ...prev, exercises };
                           });
                         }}
-                        className="bg-[#09162e] border border-slate-700 rounded-lg py-1.5 text-center text-sm"
+                        className="bg-[#07142b] border border-[#22457a] rounded-lg py-1.5 text-center text-sm"
                       />
                       <input
                         type="number"
@@ -710,7 +705,7 @@ export default function App() {
                             return { ...prev, exercises };
                           });
                         }}
-                        className="bg-[#09162e] border border-slate-700 rounded-lg py-1.5 text-center text-sm"
+                        className="bg-[#07142b] border border-[#22457a] rounded-lg py-1.5 text-center text-sm"
                       />
                     </div>
                   ))}
@@ -726,7 +721,7 @@ export default function App() {
                         return { ...prev, exercises };
                       });
                     }}
-                    className="w-full py-1.5 rounded-lg border border-slate-700 text-xs text-blue-300 hover:bg-slate-800/60"
+                    className="w-full py-1.5 rounded-lg border border-[#22457a] text-xs text-[#93c5fd] hover:bg-[#11284e]"
                   >
                     + Dodaj serię
                   </button>
@@ -747,7 +742,7 @@ export default function App() {
                     ],
                   }))
                 }
-                className="w-full py-3 rounded-xl border border-blue-500/50 text-blue-300 font-medium flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl border border-[#3b82f6]/60 text-[#93c5fd] font-medium flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 Dodaj ćwiczenie
@@ -755,7 +750,7 @@ export default function App() {
 
               <button
                 onClick={saveEditingWorkout}
-                className="w-full py-3.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-semibold flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl bg-[#2f7cf6] hover:bg-[#256be0] text-white font-semibold flex items-center justify-center gap-2"
               >
                 <Check className="w-5 h-5" />
                 Zapisz trening
@@ -765,7 +760,7 @@ export default function App() {
         )}
 
         {toast && (
-          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 border border-blue-500/50 text-slate-100 text-xs px-4 py-2 rounded-full flex items-center gap-2 shadow-xl">
+          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-[#0b1d3a] border border-[#3b82f6]/60 text-slate-100 text-xs px-4 py-2 rounded-full flex items-center gap-2 shadow-xl">
             <span>{toast}</span>
             <X className="w-3.5 h-3.5 opacity-60" onClick={() => setToast(null)} />
           </div>
